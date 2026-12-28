@@ -1,0 +1,6 @@
+-- 27/12/2026: marca o que passou pela conta e junta categorias repetidas. Cópia completa anterior: public.backup_docs_20261227.
+update public.docs g set dados = g.dados || jsonb_build_object('conta', exists (select 1 from public.docs c where c.colecao='caixa_empresa' and c.id=g.id and coalesce(c.dados->>'excluido','false') = coalesce(g.dados->>'excluido','false')))
+ where g.colecao='lancamentos' and not (g.dados ? 'conta');
+update public.docs d set dados = d.dados || jsonb_build_object('categoria', m.para, 'categoriaAnterior', m.de)
+ from (values ('ANTECIPAÇÃO CORRETORES','Antecipação a corretores'),('Antecipação','Antecipação a corretores'),('Verba ajuda de custo','Ajuda de custo'),('INTERNET - VIVO','Internet e telefone'),('INTERNET - MOB','Internet e telefone'),('LIMPEZA ESCRITORIO','Limpeza'),('Plano de saude','Plano de saúde'),('Confraternização','Eventos e confraternização'),('CREPE MASSAS / CONFRA 1/2','Eventos e confraternização'),('UBER','Transporte'),('ESTACIONAMENTO HERNANDEZ','Transporte'),('CRECI - COLEGIO LAPA','Cursos e treinamento'),('ESTUDO - THE FOUNDERS','Cursos e treinamento')) as m(de, para)
+ where d.colecao in ('lancamentos','previsao') and trim(d.dados->>'categoria') = m.de;

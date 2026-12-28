@@ -10,12 +10,13 @@ Sistema interno de gestão da HLM Broker: vendas e comissões, caixa, equipes, c
 | Caminho | O que é |
 |---|---|
 | `index.html` | A Central inteira (tela e lógica em um arquivo só) |
-| `banco/` | SQL das partes criadas em dezembro de 2026, na ordem em que foram aplicadas |
+| `banco/0-estrutura-completa.sql` | Estrutura completa do banco: tabelas, funções, regras de acesso e agendamentos |
+| `banco/1` a `5` | Histórico das mudanças de dezembro de 2026, já incluídas no arquivo 0 |
 | `supabase/functions/checkin-sync/` | Função que copia o app Check-in Stands às 10h15, 12h e 16h |
 
 ## Como funciona
 
-- A maior parte dos dados fica na tabela `docs` (`colecao`, `id`, `dados` em JSON). A tabela `colecoes` diz qual perfil lê e grava cada coleção.
+- A maior parte dos dados fica na tabela `docs` (`colecao`, `id`, `dados` em JSON). A tabela `colecoes` diz qual perfil lê e grava cada coleção; com `por_equipe`, gerentes e superintendentes só recebem o que é das próprias equipes.
 - Perfis em `perfis`: `socio`, `administrativo`, `superintendente` e `gestor`. Quem vê o quê é decidido no banco (RLS), pelas funções `posso`, `meu_nivel` e `vejo_equipe`.
 - Os formatos de cada coleção estão no comentário “Para o Claude que for lançar por conversa”, dentro do `index.html`.
 - Arquivos de notas ficam no bucket privado `anexos`. A pasta `socios/` é só da Diretoria.
@@ -28,6 +29,5 @@ Trocar o `index.html` da `public_html` na Hostinger.
 
 ## O que não está aqui
 
-- A estrutura das tabelas originais (`docs`, `colecoes`, `perfis`, `equipes_sup`) e das funções de permissão: está só no Supabase.
-- `checkin_config`, `checkin_disparar` e os agendamentos do check-in, criados direto no Supabase.
+- Os dados: vendas, caixa, corretores, notas, perfis e equipes. Ficam só no Supabase.
 - Os segredos `CHECKIN_EMAIL` e `CHECKIN_SENHA`, guardados no Supabase.
